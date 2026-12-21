@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe-Zone Frame Overlay — TikTok, Reels, Shorts &amp; X UI Guide Tool (#055)</title>
+  <meta name="description" content="Drop any thumbnail, clip frame, or video to overlay exact TikTok, Instagram Reels, YouTube Shorts, and X UI occlusion zones. Catch hidden captions and cropped titles before exporting." />
+  <meta name="author" content="Neal Frazier Tech (@1nc0gn30)" />
+  <meta name="theme-color" content="#0A0B0E" />
+  <link rel="canonical" href="https://1nc0gn30.github.io/aspect-ratio-safe-zone/" />
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="Safe-Zone Frame Overlay — Catch Hidden Captions Before Export" />
+  <meta property="og:description" content="Drop any frame or video to preview exact TikTok, Reels, Shorts, and X UI occlusion zones and export transparent 1080×1920 PNG guides for Premiere, DaVinci, and CapCut." />
+  <meta property="og:url" content="https://1nc0gn30.github.io/aspect-ratio-safe-zone/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/aspect-ratio-safe-zone/og-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@1nc0gn30" />
+  <meta name="twitter:title" content="Safe-Zone Frame Overlay — TikTok, Reels, Shorts &amp; X" />
+  <meta name="twitter:description" content="Interactive Canvas 2D safe-zone inspector with live caption collision detection and native-resolution transparent PNG export." />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/aspect-ratio-safe-zone/og-preview.png" />
+
+  <!-- Google Fonts: Syne, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Safe-Zone Frame Overlay",
+        "url": "https://1nc0gn30.github.io/aspect-ratio-safe-zone/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires HTML5 Canvas 2D support",
+        "description": "Drop any thumbnail or clip frame to overlay exact TikTok, Instagram Reels, YouTube Shorts, and X UI occlusion zones, test caption collisions live, and export transparent PNG guides.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "Neal Frazier Tech",
+          "url": "https://www.nealfrazier.tech/autopilot-100",
+          "sameAs": [
+            "https://github.com/1nc0gn30",
+            "https://x.com/nealfraziertech"
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Safe-Zone Frame Overlay upload my videos or thumbnails to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Every image, video frame, caption collision check, and PNG export runs 100% locally in your browser using HTML5 Canvas 2D. Your unreleased footage never leaves your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I use the exported transparent PNG guide inside Premiere Pro, DaVinci Resolve, or CapCut?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click Export Guide PNG to download a native-resolution transparent PNG (for example 1080×1920 for 9:16 vertical video). Place it on the top video track above your edit while positioning titles and captions, then mute or delete that guide track before final render."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this tool free and are exports watermarked?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Safe-Zone Frame Overlay is 100% free with zero paywalls, zero sign-ups, and zero watermarks on exported PNG guides or composite previews."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0A0B0E;
+      --bg-elevated: #111318;
+      --bg-panel: #14171D;
+      --bg-stage: #07080A;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #F4F4F1;
+      --text-dim: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent: #FF5C35;
+      --accent-soft: rgba(255, 92, 53, 0.16);
+      --safe: #10B981;
+      --safe-cyan: #22D3EE;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+      --tiktok: #00F2EA;
+      --reels: #E1306C;
+      --shorts: #FF0033;
+      --x-col: #E5E7EB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-body: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 92, 53, 0.07), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.06), transparent 34%),
+        var(--bg);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* Sticky Broadcast Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 11, 14, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 16px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      text-decoration: none;
+    }
+
+    .tally-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(255, 92, 53, 0.8);
+      flex-shrink: 0;
+      animation: pulse-tally 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-tally {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 92, 53, 0.35);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #1B1F27;
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0A0B0E;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #FF714E;
+      border-color: #FF714E;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--safe-cyan);
+      outline-offset: 2px;
+    }
+
+    /* Main Shell */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Intro Strip */
+    .intro-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .intro-copy {
+      max-width: 680px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--safe-cyan);
+      margin: 0 0 6px;
+    }
+
+    .intro-copy h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0 0 6px;
+    }
+
+    .intro-copy p {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .intro-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-width: 108px;
+    }
+
+    .stat-chip .label {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .stat-chip .val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .stat-chip.clear .val {
+      color: var(--safe);
+    }
+
+    .stat-chip.warn .val {
+      color: var(--danger);
+    }
+
+    /* Workstation Grid */
+    .workstation {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Monitor Stage */
+    .stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .platform-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .tab-btn .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .stage-viewport {
+      position: relative;
+      background-color: var(--bg-stage);
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .stage-viewport.drag-over {
+      box-shadow: inset 0 0 0 2px var(--safe-cyan);
+      background-color: rgba(34, 211, 238, 0.06);
+    }
+
+    .canvas-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    #monitorCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      touch-action: none;
+      cursor: grab;
+      background: #0F1116;
+    }
+
+    #monitorCanvas:active {
+      cursor: grabbing;
+    }
+
+    .drop-indicator {
+      position: absolute;
+      inset: 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px dashed var(--safe-cyan);
+      border-radius: var(--radius-md);
+      background: rgba(7, 8, 10, 0.86);
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .stage-viewport.drag-over .drop-indicator {
+      display: flex;
+    }
+
+    .drop-indicator strong {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--safe-cyan);
+    }
+
+    .drop-indicator span {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .stage-hint {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Video Scrubber Bar (shown only when a video file is loaded) */
+    .video-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+    }
+
+    .video-bar.visible {
+      display: flex;
+    }
+
+    .video-bar input[type="range"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .video-time {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* Sample & Upload Bar */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+    }
+
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sample-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.active {
+      color: var(--text);
+      border-color: var(--safe-cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    /* Right Inspector Rail */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-dim);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .seg-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn small {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .seg-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .seg-btn.active small {
+      color: #FFB09C;
+    }
+
+    /* Controls */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .control-head output,
+    .control-head code {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .toggle-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toggle-item:has(input:checked) {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Telemetry Box */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tele-cell {
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .tele-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .tele-cell strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .collision-banner {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.4;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.09);
+      color: #6EE7B7;
+    }
+
+    .collision-banner.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      color: #FCA5A5;
+    }
+
+    .export-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Swatch picker */
+    .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .color-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .color-dot span {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+
+    .color-dot.active {
+      border-color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Documentation / Reference Sections */
+    .section {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--safe-cyan);
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .wf-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .wf-step {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .wf-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin: 0 0 6px;
+    }
+
+    .wf-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    details.faq-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    details.faq-item summary {
+      min-height: 48px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: '+';
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-left: 12px;
+    }
+
+    details.faq-item[open] summary::after {
+      content: '−';
+    }
+
+    details.faq-item .faq-body {
+      padding: 0 16px 14px;
+      color: var(--text-dim);
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 16px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-brand {
+      font-size: 0.86rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    .footer-brand strong {
+      color: var(--text);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .footer-links a.coffee-link {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1B1F27;
+      border: 1px solid var(--safe-cyan);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Hidden file input & helper video */
+    #fileInput {
+      display: none;
+    }
+
+    #hiddenVideo {
+      display: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .workstation {
+        grid-template-columns: 1fr;
+      }
+      .workflow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 8px 12px;
+      }
+      .brand-badge {
+        display: none;
+      }
+      .topbar-actions .btn-coffee-text {
+        display: none;
+      }
+      .shell {
+        padding: 14px 12px 36px;
+      }
+      .workflow-grid {
+        grid-template-columns: 1fr;
+      }
+      .export-row {
+        grid-template-columns: 1fr;
+      }
+      .stage-viewport {
+        min-height: 360px;
+        padding: 12px 8px;
+      }
+      #monitorCanvas {
+        max-height: 62vh;
+      }
+      .stat-chip {
+        flex: 1 1 calc(50% - 4px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tally-dot {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Safe-Zone Frame Overlay home">
+        <span class="tally-dot" aria-hidden="true"></span>
+        <span class="brand-title">SAFE-ZONE</span>
+        <span class="brand-badge">#055 · DAY 17</span>
+      </a>
+      <div class="topbar-actions">
+        <a
+          href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+          aria-label="Buy Us a Coffee on Stripe"
+        >
+          <span aria-hidden="true">☕</span><span class="btn-coffee-text">Coffee</span>
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" id="topExportBtn">
+          Export Guide PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="intro-strip" aria-labelledby="page-heading">
+      <div class="intro-copy">
+        <p class="eyebrow">Canvas 2D Broadcast Inspector · 100% Client-Side</p>
+        <h1 id="page-heading">Catch hidden captions &amp; cropped titles before you export.</h1>
+        <p>Drop any thumbnail, frame grab, or video clip to overlay calibrated TikTok, Reels, Shorts, and X UI occlusion zones. Drag the caption box to test collisions live, then download a transparent native-resolution PNG guide for your NLE timeline.</p>
+      </div>
+      <div class="intro-stats" aria-live="polite">
+        <div class="stat-chip">
+          <span class="label">Canvas</span>
+          <span class="val" id="statRes">1080×1920</span>
+        </div>
+        <div class="stat-chip">
+          <span class="label">Safe Area</span>
+          <span class="val" id="statSafePct">—</span>
+        </div>
+        <div class="stat-chip clear" id="statStatusChip">
+          <span class="label">Caption Check</span>
+          <span class="val" id="statStatus">CLEAR</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workstation" aria-label="Safe-zone frame overlay workstation">
+      <!-- Monitor Stage -->
+      <div class="stage-card">
+        <div class="stage-toolbar">
+          <div class="platform-tabs" role="tablist" aria-label="Platform overlay selection">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-platform="all">
+              <span class="swatch" style="background: linear-gradient(135deg,#00F2EA,#E1306C,#FF0033);" aria-hidden="true"></span>
+              All 9:16
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="tiktok">
+              <span class="swatch" style="background:#00F2EA;" aria-hidden="true"></span>
+              TikTok
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="reels">
+              <span class="swatch" style="background:#E1306C;" aria-hidden="true"></span>
+              Reels
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="shorts">
+              <span class="swatch" style="background:#FF0033;" aria-hidden="true"></span>
+              Shorts
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="x">
+              <span class="swatch" style="background:#E5E7EB;" aria-hidden="true"></span>
+              X Video
+            </button>
+          </div>
+          <button type="button" class="btn btn-sm" id="uploadBtn" aria-label="Upload image or video frame">
+            Upload Frame / Video
+          </button>
+          <input type="file" id="fileInput" accept="image/*,video/*" aria-label="Choose an image or video file" />
+          <video id="hiddenVideo" muted playsinline preload="metadata"></video>
+        </div>
+
+        <div class="stage-viewport" id="dropZone">
+          <div class="canvas-shell">
+            <canvas
+              id="monitorCanvas"
+              width="1080"
+              height="1920"
+              role="img"
+              aria-label="Interactive safe-zone frame overlay canvas displaying video frame and platform UI occlusion zones"
+            ></canvas>
+          </div>
+          <div class="drop-indicator" aria-hidden="true">
+            <strong>Drop image or video clip</strong>
+            <span>PNG · JPG · WebP · MP4 · WebM · MOV — stays 100% local</span>
+          </div>
+          <div class="stage-hint">
+            <span>Drag directly on canvas to move the caption tester box</span>
+            <span>·</span>
+            <span>Drop any frame anywhere in this monitor bay</span>
+          </div>
+        </div>
+
+        <div class="video-bar" id="videoBar">
+          <button type="button" class="btn btn-sm" id="videoStepBack" aria-label="Step back 1 second">-1s</button>
+          <input type="range" id="videoScrubber" min="0" max="1" step="0.01" value="0" aria-label="Video frame scrubber" />
+          <button type="button" class="btn btn-sm" id="videoStepFwd" aria-label="Step forward 1 second">+1s</button>
+          <span class="video-time" id="videoTime">0.0s / 0.0s</span>
+        </div>
+
+        <div class="stage-footer">
+          <div class="sample-row">
+            <span class="sample-label">Samples:</span>
+            <button type="button" class="pill-btn active" data-sample="creator">Creator Frame</button>
+            <button type="button" class="pill-btn" data-sample="product">Product Card</button>
+            <button type="button" class="pill-btn" data-sample="kinetic">Type Poster</button>
+            <button type="button" class="pill-btn" data-sample="checker">Transparent</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetFramingBtn">Reset Framing</button>
+        </div>
+      </div>
+
+      <!-- Inspector Rail -->
+      <aside class="inspector" aria-label="Overlay controls and telemetry">
+        <!-- Aspect Ratio & Resolution -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Output Frame Ratio</span>
+            <span id="ratioReadout">9:16</span>
+          </h2>
+          <div class="seg-grid">
+            <button type="button" class="seg-btn active" data-ratio="9:16">
+              9:16 Vertical <small>1080×1920</small>
+            </button>
+            <button type="button" class="seg-btn" data-ratio="16:9">
+              16:9 Landscape <small>1920×1080</small>
+            </button>
+            <button type="button" class="seg-btn" data-ratio="4:5">
+              4:5 Feed Crop <small>1080×1350</small>
+            </button>
+            <button type="button" class="seg-btn" data-ratio="1:1">
+              1:1 Square <small>1080×1080</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overlay Style -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Overlay Guides</span>
+            <span id="styleReadout">BOTH</span>
+          </h2>
+          <div class="seg-grid three" style="margin-bottom: 12px;">
+            <button type="button" class="seg-btn active" data-style="both">Zones+UI</button>
+            <button type="button" class="seg-btn" data-style="tech">Technical</button>
+            <button type="button" class="seg-btn" data-style="ghost">Ghost UI</button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="opacityRange">Occlusion Tint Opacity</label>
+              <output id="opacityOut">48%</output>
+            </div>
+            <input type="range" id="opacityRange" min="15" max="85" value="48" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="zoomRange">Media Zoom</label>
+              <output id="zoomOut">100%</output>
+            </div>
+            <input type="range" id="zoomRange" min="50" max="200" value="100" />
+          </div>
+
+          <div class="control-row">
+            <span class="control-head">Safe Box Accent</span>
+            <div class="color-row" role="group" aria-label="Safe box accent color">
+              <button type="button" class="color-dot active" data-color="#10B981" aria-label="Emerald safe guide">
+                <span style="background:#10B981;"></span>
+              </button>
+              <button type="button" class="color-dot" data-color="#22D3EE" aria-label="Cyan safe guide">
+                <span style="background:#22D3EE;"></span>
+              </button>
+              <button type="button" class="color-dot" data-color="#F59E0B" aria-label="Amber safe guide">
+                <span style="background:#F59E0B;"></span>
+              </button>
+              <button type="button" class="color-dot" data-color="#F4F4F1" aria-label="White safe guide">
+                <span style="background:#F4F4F1;"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="toggle-list" style="margin-top: 10px;">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkSafeBox" checked />
+              Safe Box
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkLabels" checked />
+              px Labels
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkThirds" />
+              Rule of 3rds
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkCrops" checked />
+              Grid Crops
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkFitContain" />
+              Fit (Contain)
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkDimMedia" />
+              Dim Frame
+            </label>
+          </div>
+        </div>
+
+        <!-- Caption Collision Tester -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Caption Tester</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text);">
+              <input type="checkbox" id="chkCaption" checked style="width:16px;height:16px;accent-color:var(--accent);" />
+              Active
+            </label>
+          </h2>
+
+          <div class="control-row">
+            <label for="captionText" class="control-head">Test Headline / Subtitle</label>
+            <input type="text" id="captionText" class="text-input" value="STOP CROPPING YOUR HOOK" maxlength="80" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="captionSize">Caption Size</label>
+              <output id="captionSizeOut">64px</output>
+            </div>
+            <input type="range" id="captionSize" min="28" max="110" value="64" />
+          </div>
+
+          <div class="seg-grid three" style="margin-bottom: 10px;">
+            <button type="button" class="pill-btn" data-snap="upper">Upper</button>
+            <button type="button" class="pill-btn" data-snap="center">Center</button>
+            <button type="button" class="pill-btn" data-snap="lower">Lower Safe</button>
+          </div>
+
+          <div class="collision-banner" id="collisionBanner" role="status">
+            CLEAR — caption sits inside the unoccluded safe area.
+          </div>
+        </div>
+
+        <!-- Telemetry -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Safe-Area Readout</span>
+            <span id="telePlatform">ALL 9:16</span>
+          </h2>
+          <div class="telemetry-grid">
+            <div class="tele-cell">
+              <span>Safe Window</span>
+              <strong id="teleWindow">900×1380 px</strong>
+            </div>
+            <div class="tele-cell">
+              <span>Occluded Area</span>
+              <strong id="teleOccluded">40.1%</strong>
+            </div>
+            <div class="tele-cell">
+              <span>Top / Bottom</span>
+              <strong id="teleTB">150 / 390 px</strong>
+            </div>
+            <div class="tele-cell">
+              <span>Left / Right</span>
+              <strong id="teleLR">36 / 148 px</strong>
+            </div>
+          </div>
+
+          <div class="export-stack">
+            <button type="button" class="btn btn-primary" id="exportGuideBtn">
+              Download Transparent Guide PNG
+            </button>
+            <div class="export-row">
+              <button type="button" class="btn" id="exportCompositeBtn">
+                Composite PNG
+              </button>
+              <button type="button" class="btn" id="copyJsonBtn">
+                Copy Spec JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Reference Specs Table -->
+    <section class="section" aria-labelledby="specs-heading">
+      <div class="section-head">
+        <h2 id="specs-heading">Calibrated UI Occlusion Reference</h2>
+        <p>Pixel clearances measured at standard export resolutions so captions, lower-thirds, and CTAs stay legible on every feed.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Frame Size</th>
+              <th>Top Bar</th>
+              <th>Bottom Caption / Chrome</th>
+              <th>Right Action Rail</th>
+              <th>Inner Safe Window</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TikTok</strong></td>
+              <td><code>1080×1920</code></td>
+              <td><code>150 px</code> (7.8%)</td>
+              <td><code>390 px</code> (20.3%)</td>
+              <td><code>144 px</code> (y: 800–1530)</td>
+              <td><code>900×1380 px</code></td>
+            </tr>
+            <tr>
+              <td><strong>Instagram Reels</strong></td>
+              <td><code>1080×1920</code></td>
+              <td><code>140 px</code> (7.3%)</td>
+              <td><code>340 px</code> (17.7%)</td>
+              <td><code>136 px</code> (y: 960–1580)</td>
+              <td><code>908×1440 px</code></td>
+            </tr>
+            <tr>
+              <td><strong>YouTube Shorts</strong></td>
+              <td><code>1080×1920</code></td>
+              <td><code>140 px</code> (7.3%)</td>
+              <td><code>310 px</code> (16.1%)</td>
+              <td><code>148 px</code> (y: 780–1610)</td>
+              <td><code>896×1470 px</code></td>
+            </tr>
+            <tr>
+              <td><strong>All 9:16 Union</strong></td>
+              <td><code>1080×1920</code></td>
+              <td><code>150 px</code> (7.8%)</td>
+              <td><code>390 px</code> (20.3%)</td>
+              <td><code>148 px</code> right margin</td>
+              <td><code>896×1380 px</code></td>
+            </tr>
+            <tr>
+              <td><strong>X Video (16:9)</strong></td>
+              <td><code>1920×1080</code></td>
+              <td><code>96 px</code> (8.9%)</td>
+              <td><code>136 px</code> (12.6%)</td>
+              <td><code>64 px</code> edge pad</td>
+              <td><code>1792×848 px</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NLE Workflow -->
+    <section class="section" aria-labelledby="workflow-heading">
+      <div class="section-head">
+        <h2 id="workflow-heading">Editor Timeline Workflow</h2>
+        <p>Keep one transparent PNG guide in your reusable assets folder across Premiere Pro, DaVinci Resolve, CapCut, and Final Cut.</p>
+      </div>
+      <div class="workflow-grid">
+        <article class="wf-card">
+          <div class="wf-step">01 · Select</div>
+          <h3>Pick target platforms</h3>
+          <p>Use <strong>All 9:16</strong> to protect cross-posted edits across TikTok, Reels, and Shorts simultaneously, or isolate a single platform.</p>
+        </article>
+        <article class="wf-card">
+          <div class="wf-step">02 · Verify</div>
+          <h3>Test your actual hook</h3>
+          <p>Drop a frame or MP4 clip directly onto the monitor. Drag the live caption tester to spot right-rail button or caption-bar collisions.</p>
+        </article>
+        <article class="wf-card">
+          <div class="wf-step">03 · Export</div>
+          <h3>Save transparent PNG</h3>
+          <p>Download a crisp, watermark-free PNG at exact native resolution (e.g. 1080×1920) with alpha transparency over your safe area.</p>
+        </article>
+        <article class="wf-card">
+          <div class="wf-step">04 · Lay Over</div>
+          <h3>Mute before final render</h3>
+          <p>Drop the guide on track V3 above your captions in your NLE, align every graphic inside the safe box, then disable the guide track.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" aria-labelledby="faq-heading">
+      <div class="section-head">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Does Safe-Zone Frame Overlay upload my videos or thumbnails to a server?</summary>
+          <div class="faq-body">
+            No. Every dropped image, video clip frame, caption collision calculation, and PNG export runs 100% locally in your browser using HTML5 Canvas 2D. Your unreleased footage never leaves your device.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I use the exported transparent PNG guide inside Premiere Pro, DaVinci Resolve, or CapCut?</summary>
+          <div class="faq-body">
+            Click <strong>Download Transparent Guide PNG</strong> to save a native-resolution PNG (for example 1080×1920 for 9:16 vertical video). Place it on the top video track above your edit while positioning titles and captions, then hide or delete that guide track before your final export.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Is this tool free and are exports watermarked?</summary>
+          <div class="faq-body">
+            Safe-Zone Frame Overlay is 100% free with zero paywalls, zero sign-ups, and zero watermarks on exported PNG guides or composite previews. If it saves you a bad export, you can optionally support the project via Buy Us a Coffee below.
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform</strong><br />
+        Project #055 — Safe-Zone Frame Overlay · Day 17 of 100 Websites in 30 Days: AI Autopilot Edition (Gemini Helium)
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+        <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">X / @nealfraziertech</a>
+        <a href="https://github.com/1nc0gn30/aspect-ratio-safe-zone" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="coffee-link">☕ Buy Us a Coffee</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const RATIOS = {
+        '9:16': { w: 1080, h: 1920, label: '9:16' },
+        '16:9': { w: 1920, h: 1080, label: '16:9' },
+        '4:5':  { w: 1080, h: 1350, label: '4:5'  },
+        '1:1':  { w: 1080, h: 1080, label: '1:1'  }
+      };
+
+      const state = {
+        platform: 'all',      // all | tiktok | reels | shorts | x
+        ratio: '9:16',        // 9:16 | 16:9 | 4:5 | 1:1
+        style: 'both',        // both | tech | ghost
+        opacity: 0.48,
+        zoom: 1,
+        safeColor: '#10B981',
+        showSafeBox: true,
+        showLabels: true,
+        showThirds: false,
+        showCrops: true,
+        fitContain: false,
+        dimMedia: false,
+        sample: 'creator',    // creator | product | kinetic | checker
+        mediaType: 'sample',  // sample | image | video
+        mediaEl: null,
+        mediaW: 0,
+        mediaH: 0,
+        caption: {
+          active: true,
+          text: 'STOP CROPPING YOUR HOOK',
+          size: 64,
+          x: 0.46, // normalized center inside frame
+          y: 0.62
+        },
+        draggingCaption: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        lastCaptionRect: null,
+        lastCollisions: []
+      };
+
+      // DOM refs
+      const canvas = document.getElementById('monitorCanvas');
+      const ctx = canvas.getContext('2d');
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const hiddenVideo = document.getElementById('hiddenVideo');
+      const videoBar = document.getElementById('videoBar');
+      const videoScrubber = document.getElementById('videoScrubber');
+      const videoTime = document.getElementById('videoTime');
+      const toastEl = document.getElementById('toast');
+
+      const statRes = document.getElementById('statRes');
+      const statSafePct = document.getElementById('statSafePct');
+      const statStatus = document.getElementById('statStatus');
+      const statStatusChip = document.getElementById('statStatusChip');
+      const telePlatform = document.getElementById('telePlatform');
+      const teleWindow = document.getElementById('teleWindow');
+      const teleOccluded = document.getElementById('teleOccluded');
+      const teleTB = document.getElementById('teleTB');
+      const teleLR = document.getElementById('teleLR');
+      const collisionBanner = document.getElementById('collisionBanner');
+      const ratioReadout = document.getElementById('ratioReadout');
+      const styleReadout = document.getElementById('styleReadout');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // Build exact normalized occlusion zones for any (platform, w, h)
+      function getPlatformSpec(platform, w, h) {
+        const isLandscape = w > h;
+        const isSquareish = Math.abs(w - h) / Math.max(w, h) < 0.25;
+
+        const rect = (id, label, color, x, y, rw, rh, kind) => ({
+          id, label, color,
+          x: Math.round(x),
+          y: Math.round(y),
+          w: Math.round(rw),
+          h: Math.round(rh),
+          kind
+        });
+
+        if (platform === 'tiktok') {
+          if (isLandscape) {
+            return {
+              name: 'TikTok (Landscape)',
+              color: '#00F2EA',
+              zones: [
+                rect('tt-top', 'TikTok Header', '#00F2EA', 0, 0, w, h * 0.11, 'top'),
+                rect('tt-bot', 'TikTok Controls & Caption', '#00F2EA', 0, h * 0.80, w, h * 0.20, 'bottom'),
+                rect('tt-rail', 'Right Rail', '#00F2EA', w * 0.90, h * 0.34, w * 0.10, h * 0.46, 'rail')
+              ],
+              safe: { left: 48, right: Math.round(w * 0.10), top: Math.round(h * 0.11), bottom: Math.round(h * 0.20) }
+            };
+          }
+          const top = Math.round(h * (150 / 1920));
+          const bot = Math.round(h * (390 / 1920));
+          const railW = Math.round(w * (144 / 1080));
+          const railY = Math.round(h * (isSquareish ? 0.28 : 800 / 1920));
+          const railH = Math.max(60, h - bot - railY);
+          const left = Math.round(w * (36 / 1080));
+          return {
+            name: 'TikTok',
+            color: '#00F2EA',
+            zones: [
+              rect('tt-top', 'Top Search / Following Bar', '#00F2EA', 0, 0, w, top, 'top'),
+              rect('tt-rail', 'TikTok Action Rail', '#00F2EA', w - railW, railY, railW, railH, 'rail'),
+              rect('tt-bot', 'Caption, Username & Audio', '#00F2EA', 0, h - bot, w, bot, 'bottom')
+            ],
+            safe: { left, right: railW, top, bottom: bot }
+          };
+        }
+
+        if (platform === 'reels') {
+          if (isLandscape) {
+            return {
+              name: 'Instagram Reels (Landscape)',
+              color: '#E1306C',
+              zones: [
+                rect('ig-top', 'Reels Top Bar', '#E1306C', 0, 0, w, h * 0.10, 'top'),
+                rect('ig-bot', 'Reels Caption & Audio', '#E1306C', 0, h * 0.81, w, h * 0.19, 'bottom'),
+                rect('ig-rail', 'Action Rail', '#E1306C', w * 0.90, h * 0.40, w * 0.10, h * 0.41, 'rail')
+              ],
+              safe: { left: 48, right: Math.round(w * 0.10), top: Math.round(h * 0.10), bottom: Math.round(h * 0.19) }
+            };
+          }
+          const top = Math.round(h * (140 / 1920));
+          const bot = Math.round(h * (340 / 1920));
+          const railW = Math.round(w * (136 / 1080));
+          const railY = Math.round(h * (isSquareish ? 0.34 : 960 / 1920));
+          const railH = Math.max(60, h - bot - railY);
+          const left = Math.round(w * (36 / 1080));
+          return {
+            name: 'Instagram Reels',
+            color: '#E1306C',
+            zones: [
+              rect('ig-top', 'Reels Header & Camera', '#E1306C', 0, 0, w, top, 'top'),
+              rect('ig-rail', 'Reels Action Rail', '#E1306C', w - railW, railY, railW, railH, 'rail'),
+              rect('ig-bot', 'Handle, Caption & Audio', '#E1306C', 0, h - bot, w, bot, 'bottom')
+            ],
+            safe: { left, right: railW, top, bottom: bot }
+          };
+        }
+
+        if (platform === 'shorts') {
+          if (isLandscape) {
+            return {
+              name: 'YouTube Shorts (Landscape)',
+              color: '#FF0033',
+              zones: [
+                rect('yt-top', 'Shorts Header', '#FF0033', 0, 0, w, h * 0.10, 'top'),
+                rect('yt-bot', 'Channel & Title Bar', '#FF0033', 0, h * 0.82, w, h * 0.18, 'bottom'),
+                rect('yt-rail', 'Action Rail', '#FF0033', w * 0.89, h * 0.34, w * 0.11, h * 0.48, 'rail')
+              ],
+              safe: { left: 48, right: Math.round(w * 0.11), top: Math.round(h * 0.10), bottom: Math.round(h * 0.18) }
+            };
+          }
+          const top = Math.round(h * (140 / 1920));
+          const bot = Math.round(h * (310 / 1920));
+          const railW = Math.round(w * (148 / 1080));
+          const railY = Math.round(h * (isSquareish ? 0.30 : 780 / 1920));
+          const railH = Math.max(60, h - bot - railY);
+          const left = Math.round(w * (36 / 1080));
+          return {
+            name: 'YouTube Shorts',
+            color: '#FF0033',
+            zones: [
+              rect('yt-top', 'Shorts Search & Menu', '#FF0033', 0, 0, w, top, 'top'),
+              rect('yt-rail', 'Shorts Action Rail', '#FF0033', w - railW, railY, railW, railH, 'rail'),
+              rect('yt-bot', 'Channel, Subscribe & Title', '#FF0033', 0, h - bot, w, bot, 'bottom')
+            ],
+            safe: { left, right: railW, top, bottom: bot }
+          };
+        }
+
+        if (platform === 'x') {
+          if (isLandscape) {
+            const top = Math.round(h * (96 / 1080));
+            const bot = Math.round(h * (136 / 1080));
+            const padX = Math.round(w * (64 / 1920));
+            return {
+              name: 'X Video (16:9)',
+              color: '#E5E7EB',
+              zones: [
+                rect('x-top', 'X Close / More Header', '#E5E7EB', 0, 0, w, top, 'top'),
+                rect('x-bot', 'Scrubber, Play, Mute, CC & FS', '#E5E7EB', 0, h - bot, w, bot, 'bottom')
+              ],
+              safe: { left: padX, right: padX, top, bottom: bot }
+            };
+          }
+          const top = Math.round(h * (130 / 1920));
+          const bot = Math.round(h * (290 / 1920));
+          const railW = Math.round(w * (132 / 1080));
+          const railY = Math.round(h * (isSquareish ? 0.36 : 940 / 1920));
+          const railH = Math.max(60, h - bot - railY);
+          const left = Math.round(w * (40 / 1080));
+          return {
+            name: 'X Video (Vertical)',
+            color: '#E5E7EB',
+            zones: [
+              rect('x-top', 'X Header Bar', '#E5E7EB', 0, 0, w, top, 'top'),
+              rect('x-rail', 'X Reply / Repost / Like Rail', '#E5E7EB', w - railW, railY, railW, railH, 'rail'),
+              rect('x-bot', 'Post Text & Scrubber', '#E5E7EB', 0, h - bot, w, bot, 'bottom')
+            ],
+            safe: { left, right: railW, top, bottom: bot }
+          };
+        }
+
+        // 'all' — worst-case intersection of TikTok + Reels + Shorts
+        if (isLandscape) {
+          const top = Math.round(h * 0.11);
+          const bot = Math.round(h * 0.20);
+          const railW = Math.round(w * 0.11);
+          return {
+            name: 'All Platforms (Union)',
+            color: '#FF5C35',
+            zones: [
+              rect('all-top', 'Combined Top Chrome', '#FF5C35', 0, 0, w, top, 'top'),
+              rect('all-rail', 'Combined Right Action Rail', '#FF5C35', w - railW, h * 0.34, railW, h - bot - h * 0.34, 'rail'),
+              rect('all-bot', 'Combined Bottom Captions', '#FF5C35', 0, h - bot, w, bot, 'bottom')
+            ],
+            safe: { left: 48, right: railW, top, bottom: bot }
+          };
+        }
+        const top = Math.round(h * (150 / 1920));
+        const bot = Math.round(h * (390 / 1920));
+        const railW = Math.round(w * (148 / 1080));
+        const railY = Math.round(h * (isSquareish ? 0.28 : 780 / 1920));
+        const railH = Math.max(60, h - bot - railY);
+        const left = Math.round(w * (36 / 1080));
+        return {
+          name: 'All 9:16 (TT + IG + YT)',
+          color: '#FF5C35',
+          zones: [
+            rect('all-top', 'Top Nav / Search (TT·IG·YT)', '#FF5C35', 0, 0, w, top, 'top'),
+            rect('all-rail', 'Right Action Rail (TT·IG·YT)', '#FF5C35', w - railW, railY, railW, railH, 'rail'),
+            rect('all-bot', 'Captions & Audio (TT·IG·YT)', '#FF5C35', 0, h - bot, w, bot, 'bottom')
+          ],
+          safe: { left, right: railW, top, bottom: bot }
+        };
+      }
+
+      // Compute approximate union occluded % on a 100×100 grid (exact enough & super fast)
+      function calcOccludedPercent(zones, w, h) {
+        const cols = 100;
+        const rows = 100;
+        let hit = 0;
+        for (let gy = 0; gy < rows; gy++) {
+          const py = ((gy + 0.5) / rows) * h;
+          for (let gx = 0; gx < cols; gx++) {
+            const px = ((gx + 0.5) / cols) * w;
+            for (let i = 0; i < zones.length; i++) {
+              const z = zones[i];
+              if (px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) {
+                hit++;
+                break;
+              }
+            }
+          }
+        }
+        return (hit / (cols * rows)) * 100;
+      }
+
+      // Create diagonal hatch pattern for danger zones
+      function makeHatchPattern(targetCtx, color, alpha) {
+        const p = document.createElement('canvas');
+        p.width = 24;
+        p.height = 24;
+        const pctx = p.getContext('2d');
+        pctx.strokeStyle = hexToRgba(color, alpha);
+        pctx.lineWidth = 3;
+        pctx.beginPath();
+        pctx.moveTo(-6, 6);
+        pctx.lineTo(6, -6);
+        pctx.moveTo(0, 24);
+        pctx.lineTo(24, 0);
+        pctx.moveTo(18, 30);
+        pctx.lineTo(30, 18);
+        pctx.stroke();
+        return targetCtx.createPattern(p, 'repeat');
+      }
+
+      function hexToRgba(hex, a) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+
+      // Procedural sample frames (sharp, realistic, zero external asset dependency)
+      function drawSampleBackground(targetCtx, w, h, kind) {
+        if (kind === 'checker') {
+          const sz = Math.max(24, Math.round(Math.min(w, h) / 28));
+          for (let y = 0; y < h; y += sz) {
+            for (let x = 0; x < w; x += sz) {
+              targetCtx.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#1B1F27' : '#12151B';
+              targetCtx.fillRect(x, y, sz, sz);
+            }
+          }
+          return;
+        }
+
+        if (kind === 'creator') {
+          const grad = targetCtx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#1C2230');
+          grad.addColorStop(0.5, '#0F141E');
+          grad.addColorStop(1, '#26171C');
+          targetCtx.fillStyle = grad;
+          targetCtx.fillRect(0, 0, w, h);
+
+          // Studio rim glow
+          const glow1 = targetCtx.createRadialGradient(w * 0.22, h * 0.28, 10, w * 0.22, h * 0.28, w * 0.65);
+          glow1.addColorStop(0, 'rgba(34,211,238,0.28)');
+          glow1.addColorStop(1, 'rgba(34,211,238,0)');
+          targetCtx.fillStyle = glow1;
+          targetCtx.fillRect(0, 0, w, h);
+
+          const glow2 = targetCtx.createRadialGradient(w * 0.85, h * 0.42, 10, w * 0.85, h * 0.42, w * 0.6);
+          glow2.addColorStop(0, 'rgba(255,92,53,0.30)');
+          glow2.addColorStop(1, 'rgba(255,92,53,0)');
+          targetCtx.fillStyle = glow2;
+          targetCtx.fillRect(0, 0, w, h);
+
+          // Stylized presenter silhouette
+          const cx = w * 0.48;
+          const headY = h * 0.34;
+          const headR = Math.min(w, h) * 0.145;
+          targetCtx.fillStyle = '#252B37';
+          targetCtx.beginPath();
+          targetCtx.ellipse(cx, h * 0.82, headR * 2.35, h * 0.38, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = '#2D3443';
+          targetCtx.beginPath();
+          targetCtx.arc(cx, headY, headR, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          // Subtle rim stroke
+          targetCtx.strokeStyle = 'rgba(255,140,105,0.45)';
+          targetCtx.lineWidth = Math.max(2, w * 0.004);
+          targetCtx.beginPath();
+          targetCtx.arc(cx, headY, headR - 1, -0.7, 0.9);
+          targetCtx.stroke();
+
+          // Lower subtle label
+          targetCtx.fillStyle = 'rgba(255,255,255,0.10)';
+          const pillW = w * 0.46;
+          const pillH = Math.max(36, h * 0.03);
+          targetCtx.beginPath();
+          roundRect(targetCtx, cx - pillW / 2, h * 0.18, pillW, pillH, pillH / 2);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = 'rgba(244,244,241,0.82)';
+          targetCtx.font = `700 ${Math.round(Math.min(w, h) * 0.026)}px "JetBrains Mono", monospace`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText('SAMPLE · TALKING HEAD', cx, h * 0.18 + pillH / 2);
+          return;
+        }
+
+        if (kind === 'product') {
+          const grad = targetCtx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#0C0F14');
+          grad.addColorStop(0.55, '#19131C');
+          grad.addColorStop(1, '#0B0D12');
+          targetCtx.fillStyle = grad;
+          targetCtx.fillRect(0, 0, w, h);
+
+          // Concentric studio rings
+          const cx = w * 0.5;
+          const cy = h * 0.46;
+          targetCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+          targetCtx.lineWidth = 2;
+          for (let i = 1; i <= 5; i++) {
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, Math.min(w, h) * 0.12 * i, 0, Math.PI * 2);
+            targetCtx.stroke();
+          }
+
+          // Floating product card
+          const cardW = w * 0.64;
+          const cardH = Math.min(h * 0.38, cardW * 0.92);
+          const cardX = cx - cardW / 2;
+          const cardY = cy - cardH / 2;
+          const cg = targetCtx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+          cg.addColorStop(0, '#FF5C35');
+          cg.addColorStop(1, '#E1306C');
+          targetCtx.fillStyle = cg;
+          targetCtx.beginPath();
+          roundRect(targetCtx, cardX, cardY, cardW, cardH, Math.min(w, h) * 0.035);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = 'rgba(10,11,14,0.22)';
+          targetCtx.beginPath();
+          roundRect(targetCtx, cardX + 24, cardY + 24, cardW - 48, cardH * 0.54, 18);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.font = `800 ${Math.round(Math.min(w, h) * 0.06)}px "Syne", sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText('DROP 04', cx, cardY + cardH * 0.35);
+
+          targetCtx.font = `700 ${Math.round(Math.min(w, h) * 0.028)}px "JetBrains Mono", monospace`;
+          targetCtx.fillStyle = 'rgba(255,255,255,0.92)';
+          targetCtx.fillText('LIMITED EDITION · $48', cx, cardY + cardH * 0.78);
+          return;
+        }
+
+        // 'kinetic'
+        targetCtx.fillStyle = '#F2EFE9';
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Editorial Swiss grid lines
+        targetCtx.strokeStyle = 'rgba(10,11,14,0.10)';
+        targetCtx.lineWidth = 2;
+        for (let i = 1; i < 6; i++) {
+          targetCtx.beginPath();
+          targetCtx.moveTo((w / 6) * i, 0);
+          targetCtx.lineTo((w / 6) * i, h);
+          targetCtx.stroke();
+        }
+        for (let i = 1; i < 8; i++) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, (h / 8) * i);
+          targetCtx.lineTo(w, (h / 8) * i);
+          targetCtx.stroke();
+        }
+
+        targetCtx.fillStyle = '#FF5C35';
+        targetCtx.beginPath();
+        targetCtx.arc(w * 0.78, h * 0.24, Math.min(w, h) * 0.14, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#0A0B0E';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        const fs = Math.round(Math.min(w, h) * 0.105);
+        targetCtx.font = `800 ${fs}px "Syne", sans-serif`;
+        targetCtx.fillText('DESIGN', w * 0.08, h * 0.25);
+        targetCtx.fillText('FOR THE', w * 0.08, h * 0.25 + fs * 1.02);
+        targetCtx.fillStyle = '#FF5C35';
+        targetCtx.fillText('FRAME.', w * 0.08, h * 0.25 + fs * 2.04);
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      function drawMedia(targetCtx, w, h) {
+        if (state.mediaType !== 'sample' && state.mediaEl && state.mediaW > 0 && state.mediaH > 0) {
+          targetCtx.fillStyle = '#08090C';
+          targetCtx.fillRect(0, 0, w, h);
+
+          const scaleBase = state.fitContain
+            ? Math.min(w / state.mediaW, h / state.mediaH)
+            : Math.max(w / state.mediaW, h / state.mediaH);
+          const scale = scaleBase * state.zoom;
+          const dw = state.mediaW * scale;
+          const dh = state.mediaH * scale;
+          const dx = (w - dw) / 2;
+          const dy = (h - dh) / 2;
+          targetCtx.drawImage(state.mediaEl, dx, dy, dw, dh);
+        } else {
+          drawSampleBackground(targetCtx, w, h, state.sample);
+        }
+
+        if (state.dimMedia) {
+          targetCtx.fillStyle = 'rgba(0,0,0,0.42)';
+          targetCtx.fillRect(0, 0, w, h);
+        }
+      }
+
+      function drawGhostUI(targetCtx, spec, w, h, alphaBase) {
+        const isLandscape = w > h;
+        targetCtx.save();
+        targetCtx.globalAlpha = Math.min(0.95, alphaBase + 0.25);
+
+        const topZone = spec.zones.find(z => z.kind === 'top');
+        const railZone = spec.zones.find(z => z.kind === 'rail');
+        const botZone = spec.zones.find(z => z.kind === 'bottom');
+
+        // Top nav ghost
+        if (topZone) {
+          const cy = topZone.y + topZone.h * 0.56;
+          targetCtx.fillStyle = 'rgba(255,255,255,0.68)';
+          targetCtx.font = `600 ${Math.round(Math.min(w, h) * 0.028)}px "Space Grotesk", sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          const label = state.platform === 'shorts'
+            ? 'Shorts   Subscriptions   Live'
+            : state.platform === 'reels'
+            ? 'Reels ▾                 ○'
+            : state.platform === 'x'
+            ? '✕   For you / Following   ⋯'
+            : 'Following  |  For You';
+          targetCtx.fillText(label, w * 0.5, cy);
+        }
+
+        // Right rail ghost icons (like / comment / bookmark / share / sound)
+        if (railZone) {
+          const cx = railZone.x + railZone.w * 0.52;
+          const iconR = Math.min(railZone.w * 0.24, Math.max(18, h * 0.021));
+          const steps = isLandscape ? 4 : 5;
+          const gap = railZone.h / (steps + 0.6);
+          const labels = isLandscape
+            ? ['♥', '💬', '↻', '↗']
+            : ['+', '♥', '💬', '🔖', '↗'];
+          const counts = isLandscape
+            ? ['12K', '842', '3.1K', 'Share']
+            : ['@', '84.2K', '1,409', '9.8K', 'Share'];
+
+          for (let i = 0; i < steps; i++) {
+            const iy = railZone.y + gap * (i + 0.72);
+            // Circle backdrop
+            targetCtx.fillStyle = i === 0 && !isLandscape ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.16)';
+            targetCtx.strokeStyle = 'rgba(255,255,255,0.58)';
+            targetCtx.lineWidth = Math.max(2, iconR * 0.1);
+            targetCtx.beginPath();
+            targetCtx.arc(cx, iy, iconR, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = 'rgba(255,255,255,0.9)';
+            targetCtx.font = `700 ${Math.round(iconR * 0.92)}px "Space Grotesk", sans-serif`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText(labels[i], cx, iy + 1);
+
+            targetCtx.font = `600 ${Math.round(iconR * 0.56)}px "JetBrains Mono", monospace`;
+            targetCtx.fillStyle = 'rgba(255,255,255,0.78)';
+            targetCtx.fillText(counts[i], cx, iy + iconR + iconR * 0.62);
+          }
+        }
+
+        // Bottom caption / controls ghost
+        if (botZone) {
+          const pad = Math.round(w * 0.045);
+          if (state.platform === 'x' && isLandscape) {
+            // Video scrubber bar
+            const barY = botZone.y + botZone.h * 0.32;
+            targetCtx.fillStyle = 'rgba(255,255,255,0.28)';
+            targetCtx.beginPath();
+            roundRect(targetCtx, pad, barY, w - pad * 2, 8, 4);
+            targetCtx.fill();
+
+            targetCtx.fillStyle = '#22D3EE';
+            targetCtx.beginPath();
+            roundRect(targetCtx, pad, barY, (w - pad * 2) * 0.38, 8, 4);
+            targetCtx.fill();
+
+            targetCtx.fillStyle = 'rgba(255,255,255,0.92)';
+            targetCtx.beginPath();
+            targetCtx.arc(pad + (w - pad * 2) * 0.38, barY + 4, 12, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.font = `600 ${Math.round(h * 0.026)}px "JetBrains Mono", monospace`;
+            targetCtx.textAlign = 'left';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText('▶   0:14 / 0:38', pad, botZone.y + botZone.h * 0.7);
+            targetCtx.textAlign = 'right';
+            targetCtx.fillText('CC   1x   🔊   ⛶', w - pad, botZone.y + botZone.h * 0.7);
+          } else {
+            const textMaxW = w * 0.68;
+            let y = botZone.y + botZone.h * 0.24;
+            targetCtx.fillStyle = 'rgba(255,255,255,0.88)';
+            targetCtx.font = `700 ${Math.round(Math.min(w, h) * 0.03)}px "Space Grotesk", sans-serif`;
+            targetCtx.textAlign = 'left';
+            targetCtx.textBaseline = 'top';
+            targetCtx.fillText('@creatorhandle', pad, y);
+
+            y += Math.round(Math.min(w, h) * 0.045);
+            targetCtx.fillStyle = 'rgba(255,255,255,0.58)';
+            targetCtx.beginPath();
+            roundRect(targetCtx, pad, y, textMaxW, Math.max(12, h * 0.012), 6);
+            targetCtx.fill();
+
+            y += Math.max(22, h * 0.024);
+            targetCtx.fillStyle = 'rgba(255,255,255,0.42)';
+            targetCtx.beginPath();
+            roundRect(targetCtx, pad, y, textMaxW * 0.76, Math.max(12, h * 0.012), 6);
+            targetCtx.fill();
+
+            // Audio bar
+            y += Math.max(30, h * 0.036);
+            targetCtx.fillStyle = 'rgba(255,255,255,0.6)';
+            targetCtx.font = `500 ${Math.round(Math.min(w, h) * 0.022)}px "JetBrains Mono", monospace`;
+            targetCtx.fillText('♪ Original sound — @creatorhandle', pad, y);
+
+            // Bottom progress line
+            targetCtx.fillStyle = 'rgba(255,255,255,0.22)';
+            targetCtx.fillRect(0, h - 10, w, 10);
+            targetCtx.fillStyle = spec.color;
+            targetCtx.fillRect(0, h - 10, w * 0.42, 10);
+          }
+        }
+
+        targetCtx.restore();
+      }
+
+      function drawOverlays(targetCtx, w, h, spec) {
+        const showTech = state.style === 'tech' || state.style === 'both';
+        const showGhost = state.style === 'ghost' || state.style === 'both';
+
+        // Danger occlusion zones
+        if (showTech) {
+          for (const z of spec.zones) {
+            targetCtx.save();
+            targetCtx.fillStyle = hexToRgba(z.color, state.opacity * 0.58);
+            targetCtx.fillRect(z.x, z.y, z.w, z.h);
+
+            const hatch = makeHatchPattern(targetCtx, z.color, state.opacity * 0.65);
+            if (hatch) {
+              targetCtx.fillStyle = hatch;
+              targetCtx.fillRect(z.x, z.y, z.w, z.h);
+            }
+
+            targetCtx.strokeStyle = hexToRgba(z.color, Math.min(1, state.opacity + 0.38));
+            targetCtx.lineWidth = Math.max(2, Math.round(Math.min(w, h) * 0.0028));
+            targetCtx.strokeRect(z.x + 1, z.y + 1, z.w - 2, z.h - 2);
+
+            if (state.showLabels) {
+              const fontSize = Math.max(16, Math.round(Math.min(w, h) * 0.02));
+              targetCtx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+              targetCtx.textAlign = 'center';
+              targetCtx.textBaseline = 'middle';
+
+              const dimText = z.kind === 'rail'
+                ? `${z.w}px`
+                : `${z.label} · ${z.h}px`;
+
+              const tw = targetCtx.measureText(dimText).width + 20;
+              const th = fontSize + 14;
+              const cx = z.x + z.w / 2;
+              const cy = z.kind === 'rail' ? z.y + 38 : z.y + z.h / 2;
+
+              targetCtx.fillStyle = 'rgba(7,8,10,0.82)';
+              targetCtx.beginPath();
+              roundRect(targetCtx, cx - tw / 2, cy - th / 2, tw, th, 6);
+              targetCtx.fill();
+
+              targetCtx.fillStyle = '#F4F4F1';
+              targetCtx.fillText(dimText, cx, cy);
+            }
+            targetCtx.restore();
+          }
+        }
+
+        // Ghost UI mock chrome
+        if (showGhost) {
+          drawGhostUI(targetCtx, spec, w, h, state.opacity);
+        }
+
+        // Profile Grid Crops (4:5 and 1:1) on vertical 9:16 canvas
+        if (state.showCrops && h > w && (h / w) > 1.5) {
+          const crop45H = Math.round(w * (5 / 4));
+          const crop45Y = Math.round((h - crop45H) / 2);
+          const crop11H = w;
+          const crop11Y = Math.round((h - crop11H) / 2);
+
+          targetCtx.save();
+          targetCtx.setLineDash([12, 10]);
+          targetCtx.lineWidth = Math.max(2, Math.round(w * 0.0028));
+
+          // 4:5 Feed crop
+          targetCtx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+          targetCtx.strokeRect(4, crop45Y, w - 8, crop45H);
+
+          // 1:1 Grid crop
+          targetCtx.strokeStyle = 'rgba(34, 211, 238, 0.8)';
+          targetCtx.strokeRect(4, crop11Y, w - 8, crop11H);
+
+          targetCtx.setLineDash([]);
+          if (state.showLabels) {
+            const fs = Math.max(15, Math.round(w * 0.019));
+            targetCtx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+            targetCtx.textAlign = 'left';
+            targetCtx.textBaseline = 'top';
+
+            targetCtx.fillStyle = 'rgba(7,8,10,0.82)';
+            targetCtx.fillRect(14, crop45Y + 8, 128, fs + 10);
+            targetCtx.fillStyle = '#FCD34D';
+            targetCtx.fillText('4:5 FEED', 22, crop45Y + 13);
+
+            targetCtx.fillStyle = 'rgba(7,8,10,0.82)';
+            targetCtx.fillRect(14, crop11Y + 8, 128, fs + 10);
+            targetCtx.fillStyle = '#67E8F9';
+            targetCtx.fillText('1:1 GRID', 22, crop11Y + 13);
+          }
+          targetCtx.restore();
+        }
+
+        // Rule of Thirds
+        if (state.showThirds) {
+          targetCtx.save();
+          targetCtx.strokeStyle = 'rgba(255,255,255,0.28)';
+          targetCtx.lineWidth = 2;
+          targetCtx.setLineDash([8, 8]);
+          for (let i = 1; i <= 2; i++) {
+            targetCtx.beginPath();
+            targetCtx.moveTo((w / 3) * i, 0);
+            targetCtx.lineTo((w / 3) * i, h);
+            targetCtx.stroke();
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, (h / 3) * i);
+            targetCtx.lineTo(w, (h / 3) * i);
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+        }
+
+        // Safe Box
+        if (state.showSafeBox) {
+          const sx = spec.safe.left;
+          const sy = spec.safe.top;
+          const sw = w - spec.safe.left - spec.safe.right;
+          const sh = h - spec.safe.top - spec.safe.bottom;
+
+          targetCtx.save();
+          targetCtx.strokeStyle = state.safeColor;
+          targetCtx.lineWidth = Math.max(3, Math.round(Math.min(w, h) * 0.004));
+          targetCtx.setLineDash([16, 10]);
+          targetCtx.strokeRect(sx, sy, sw, sh);
+          targetCtx.setLineDash([]);
+
+          // Corner brackets
+          const bl = Math.round(Math.min(w, h) * 0.045);
+          targetCtx.lineWidth = Math.max(5, Math.round(Math.min(w, h) * 0.006));
+          const corners = [
+            [sx, sy, 1, 1],
+            [sx + sw, sy, -1, 1],
+            [sx, sy + sh, 1, -1],
+            [sx + sw, sy + sh, -1, -1]
+          ];
+          for (const [cx, cy, dx, dy] of corners) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx + dx * bl, cy);
+            targetCtx.lineTo(cx, cy);
+            targetCtx.lineTo(cx, cy + dy * bl);
+            targetCtx.stroke();
+          }
+
+          if (state.showLabels) {
+            const fs = Math.max(16, Math.round(Math.min(w, h) * 0.02));
+            targetCtx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+            const badgeText = `SAFE · ${sw}×${sh}px`;
+            const bw = targetCtx.measureText(badgeText).width + 22;
+            const bh = fs + 12;
+            targetCtx.fillStyle = state.safeColor;
+            targetCtx.beginPath();
+            roundRect(targetCtx, sx + 10, sy + 10, bw, bh, 6);
+            targetCtx.fill();
+            targetCtx.fillStyle = '#07080A';
+            targetCtx.textAlign = 'left';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText(badgeText, sx + 21, sy + 10 + bh / 2);
+          }
+          targetCtx.restore();
+        }
+      }
+
+      // Compute & draw interactive Caption Tester box
+      function drawCaptionTester(targetCtx, w, h, spec) {
+        if (!state.caption.active || !state.caption.text.trim()) {
+          state.lastCaptionRect = null;
+          state.lastCollisions = [];
+          return;
+        }
+
+        const scaleFactor = Math.min(w, h) / 1080;
+        const fontSize = Math.round(state.caption.size * scaleFactor);
+        targetCtx.save();
+        targetCtx.font = `800 ${fontSize}px "Syne", sans-serif`;
+
+        // Wrap into max 2 lines based on 72% canvas width
+        const maxLineW = w * 0.72;
+        const words = state.caption.text.trim().split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (targetCtx.measureText(test).width > maxLineW && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        const padX = Math.round(fontSize * 0.42);
+        const padY = Math.round(fontSize * 0.28);
+        const lineH = Math.round(fontSize * 1.15);
+        let maxMeasured = 0;
+        for (const l of lines) {
+          maxMeasured = Math.max(maxMeasured, targetCtx.measureText(l).width);
+        }
+
+        const boxW = maxMeasured + padX * 2;
+        const boxH = lines.length * lineH + padY * 2;
+        let bx = state.caption.x * w - boxW / 2;
+        let by = state.caption.y * h - boxH / 2;
+
+        // Clamp inside canvas
+        bx = Math.max(0, Math.min(w - boxW, bx));
+        by = Math.max(0, Math.min(h - boxH, by));
+
+        const rect = { x: bx, y: by, w: boxW, h: boxH };
+        state.lastCaptionRect = rect;
+
+        // Collision check against active occlusion zones
+        const collisions = [];
+        for (const z of spec.zones) {
+          const overlap =
+            rect.x < z.x + z.w &&
+            rect.x + rect.w > z.x &&
+            rect.y < z.y + z.h &&
+            rect.y + rect.h > z.y;
+          if (overlap) collisions.push(z.label);
+        }
+        state.lastCollisions = collisions;
+
+        const isHit = collisions.length > 0;
+
+        // Draw pill card
+        targetCtx.fillStyle = isHit ? 'rgba(239, 68, 68, 0.90)' : 'rgba(10, 11, 14, 0.88)';
+        targetCtx.beginPath();
+        roundRect(targetCtx, bx, by, boxW, boxH, Math.round(fontSize * 0.22));
+        targetCtx.fill();
+
+        targetCtx.strokeStyle = isHit ? '#FEE2E2' : state.safeColor;
+        targetCtx.lineWidth = Math.max(3, Math.round(scaleFactor * 3.5));
+        targetCtx.stroke();
+
+        // Draw text
+        targetCtx.fillStyle = '#FFFFFF';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        lines.forEach((line, idx) => {
+          const ly = by + padY + lineH * (idx + 0.5);
+          targetCtx.fillText(line, bx + boxW / 2, ly);
+        });
+
+        // Tiny status pill above box
+        const tag = isHit ? '⚠ OCCLUDED' : '✓ DRAG TO TEST';
+        const tagFs = Math.max(14, Math.round(scaleFactor * 18));
+        targetCtx.font = `700 ${tagFs}px "JetBrains Mono", monospace`;
+        const tw = targetCtx.measureText(tag).width + 16;
+        const th = tagFs + 10;
+        const ty = by > th + 6 ? by - th - 4 : by + boxH + 4;
+        targetCtx.fillStyle = isHit ? '#EF4444' : state.safeColor;
+        targetCtx.beginPath();
+        roundRect(targetCtx, bx, ty, tw, th, 4);
+        targetCtx.fill();
+        targetCtx.fillStyle = isHit ? '#FFFFFF' : '#07080A';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(tag, bx + 8, ty + th / 2);
+
+        targetCtx.restore();
+      }
+
+      function updateTelemetry(spec, w, h) {
+        const sw = w - spec.safe.left - spec.safe.right;
+        const sh = h - spec.safe.top - spec.safe.bottom;
+        const occPct = calcOccludedPercent(spec.zones, w, h);
+        const safePct = Math.max(0, 100 - occPct);
+
+        statRes.textContent = `${w}×${h}`;
+        statSafePct.textContent = `${safePct.toFixed(1)}%`;
+        ratioReadout.textContent = state.ratio;
+        styleReadout.textContent = state.style.toUpperCase();
+        telePlatform.textContent = spec.name.toUpperCase();
+        teleWindow.textContent = `${sw}×${sh} px`;
+        teleOccluded.textContent = `${occPct.toFixed(1)}%`;
+        teleTB.textContent = `${spec.safe.top} / ${spec.safe.bottom} px`;
+        teleLR.textContent = `${spec.safe.left} / ${spec.safe.right} px`;
+
+        if (!state.caption.active) {
+          statStatus.textContent = 'OFF';
+          statStatusChip.classList.remove('warn');
+          statStatusChip.classList.add('clear');
+          collisionBanner.className = 'collision-banner';
+          collisionBanner.textContent = 'Caption tester hidden. Toggle Active to drag and test collisions.';
+        } else if (state.lastCollisions.length > 0) {
+          statStatus.textContent = 'COLLISION';
+          statStatusChip.classList.remove('clear');
+          statStatusChip.classList.add('warn');
+          collisionBanner.className = 'collision-banner danger';
+          collisionBanner.textContent = `OCCLUDED BY: ${state.lastCollisions.join(' · ')}`;
+        } else {
+          statStatus.textContent = 'CLEAR';
+          statStatusChip.classList.remove('warn');
+          statStatusChip.classList.add('clear');
+          collisionBanner.className = 'collision-banner';
+          collisionBanner.textContent = 'CLEAR — caption sits inside the unoccluded safe area.';
+        }
+      }
+
+      function render() {
+        const { w, h } = RATIOS[state.ratio];
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const spec = getPlatformSpec(state.platform, w, h);
+
+        ctx.clearRect(0, 0, w, h);
+        drawMedia(ctx, w, h);
+        drawOverlays(ctx, w, h, spec);
+        drawCaptionTester(ctx, w, h, spec);
+        updateTelemetry(spec, w, h);
+      }
+
+      // Export transparent PNG guide (ONLY overlays, no background media or caption tester)
+      function exportPNG(transparentOnly) {
+        const { w, h } = RATIOS[state.ratio];
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const octx = out.getContext('2d');
+        const spec = getPlatformSpec(state.platform, w, h);
+
+        if (!transparentOnly) {
+          drawMedia(octx, w, h);
+        }
+        drawOverlays(octx, w, h, spec);
+        if (!transparentOnly) {
+          drawCaptionTester(octx, w, h, spec);
+        }
+
+        const kind = transparentOnly ? 'guide' : 'composite';
+        const filename = `safe-zone-${state.platform}-${state.ratio.replace(':', 'x')}-${w}x${h}-${kind}.png`;
+
+        out.toBlob(blob => {
+          if (!blob) {
+            showToast('Could not generate PNG.');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Downloaded ${filename}`);
+        }, 'image/png');
+      }
+
+      // Copy spec JSON
+      function copySpecJSON() {
+        const { w, h } = RATIOS[state.ratio];
+        const spec = getPlatformSpec(state.platform, w, h);
+        const payload = {
+          tool: 'Safe-Zone Frame Overlay (#055)',
+          platform: spec.name,
+          ratio: state.ratio,
+          resolution: { width: w, height: h },
+          safeMarginsPx: spec.safe,
+          safeBoxPx: {
+            x: spec.safe.left,
+            y: spec.safe.top,
+            width: w - spec.safe.left - spec.safe.right,
+            height: h - spec.safe.top - spec.safe.bottom
+          },
+          occlusionZones: spec.zones
+        };
+        const text = JSON.stringify(payload, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Copied safe-zone JSON spec'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copied safe-zone JSON spec');
+      }
+
+      // File Loading (Image or Video)
+      function loadFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+
+        if (file.type.startsWith('video/')) {
+          hiddenVideo.src = url;
+          hiddenVideo.onloadedmetadata = () => {
+            videoBar.classList.add('visible');
+            videoScrubber.max = String(Math.max(0.1, hiddenVideo.duration || 1));
+            videoScrubber.value = '0';
+            videoTime.textContent = `0.0s / ${(hiddenVideo.duration || 0).toFixed(1)}s`;
+            state.mediaType = 'video';
+            state.mediaEl = hiddenVideo;
+            state.mediaW = hiddenVideo.videoWidth;
+            state.mediaH = hiddenVideo.videoHeight;
+            hiddenVideo.currentTime = Math.min(0.1, hiddenVideo.duration || 0);
+            showToast(`Loaded video: ${file.name}`);
+          };
+          hiddenVideo.onseeked = () => {
+            videoTime.textContent = `${hiddenVideo.currentTime.toFixed(1)}s / ${(hiddenVideo.duration || 0).toFixed(1)}s`;
+            render();
+          };
+          hiddenVideo.onerror = () => {
+            showToast('Could not decode this video format in browser.');
+          };
+          return;
+        }
+
+        if (file.type.startsWith('image/')) {
+          const img = new Image();
+          img.onload = () => {
+            videoBar.classList.remove('visible');
+            state.mediaType = 'image';
+            state.mediaEl = img;
+            state.mediaW = img.naturalWidth;
+            state.mediaH = img.naturalHeight;
+            // Clear active sample highlight
+            document.querySelectorAll('[data-sample]').forEach(b => b.classList.remove('active'));
+            render();
+            showToast(`Loaded image: ${img.naturalWidth}×${img.naturalHeight}px`);
+          };
+          img.onerror = () => showToast('Could not read image file.');
+          img.src = url;
+          return;
+        }
+
+        showToast('Please drop an image (PNG/JPG/WebP) or video (MP4/WebM/MOV).');
+      }
+
+      // Pointer drag on canvas to move the caption tester box
+      function canvasCoordsFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.caption.active || !state.lastCaptionRect) return;
+        const pt = canvasCoordsFromEvent(e);
+        const r = state.lastCaptionRect;
+        if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) {
+          state.draggingCaption = true;
+          state.dragOffsetX = pt.x - (state.caption.x * canvas.width);
+          state.dragOffsetY = pt.y - (state.caption.y * canvas.height);
+          canvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.draggingCaption) return;
+        const pt = canvasCoordsFromEvent(e);
+        state.caption.x = Math.max(0.08, Math.min(0.92, (pt.x - state.dragOffsetX) / canvas.width));
+        state.caption.y = Math.max(0.06, Math.min(0.94, (pt.y - state.dragOffsetY) / canvas.height));
+        render();
+      });
+
+      const endDrag = () => { state.draggingCaption = false; };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // Drag & drop onto monitor bay
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          if (ev === 'dragleave' && dropZone.contains(e.relatedTarget)) return;
+          dropZone.classList.remove('drag-over');
+        });
+      });
+      dropZone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        loadFile(file);
+      });
+
+      // Upload button
+      document.getElementById('uploadBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        loadFile(file);
+        fileInput.value = '';
+      });
+
+      // Video scrubber
+      videoScrubber.addEventListener('input', () => {
+        if (state.mediaType === 'video') {
+          hiddenVideo.currentTime = parseFloat(videoScrubber.value) || 0;
+        }
+      });
+      document.getElementById('videoStepBack').addEventListener('click', () => {
+        if (state.mediaType !== 'video') return;
+        const t = Math.max(0, hiddenVideo.currentTime - 1);
+        hiddenVideo.currentTime = t;
+        videoScrubber.value = String(t);
+      });
+      document.getElementById('videoStepFwd').addEventListener('click', () => {
+        if (state.mediaType !== 'video') return;
+        const t = Math.min(hiddenVideo.duration || 0, hiddenVideo.currentTime + 1);
+        hiddenVideo.currentTime = t;
+        videoScrubber.value = String(t);
+      });
+
+      // Platform tabs
+      document.querySelectorAll('[data-platform]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.platform = btn.dataset.platform;
+          document.querySelectorAll('[data-platform]').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          // Sensible auto-switch for X landscape preview
+          if (state.platform === 'x' && state.ratio === '9:16') {
+            setRatio('16:9');
+          } else if (state.platform !== 'x' && state.ratio === '16:9') {
+            setRatio('9:16');
+          }
+          render();
+        });
+      });
+
+      function setRatio(r) {
+        state.ratio = r;
+        document.querySelectorAll('[data-ratio]').forEach(b => {
+          b.classList.toggle('active', b.dataset.ratio === r);
+        });
+      }
+
+      // Ratio buttons
+      document.querySelectorAll('[data-ratio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setRatio(btn.dataset.ratio);
+          render();
+        });
+      });
+
+      // Overlay style buttons
+      document.querySelectorAll('[data-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.style = btn.dataset.style;
+          document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      // Sample buttons
+      document.querySelectorAll('[data-sample]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mediaType = 'sample';
+          state.sample = btn.dataset.sample;
+          videoBar.classList.remove('visible');
+          document.querySelectorAll('[data-sample]').forEach(b => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      // Sliders & toggles
+      const opacityRange = document.getElementById('opacityRange');
+      const opacityOut = document.getElementById('opacityOut');
+      opacityRange.addEventListener('input', () => {
+        state.opacity = parseInt(opacityRange.value, 10) / 100;
+        opacityOut.textContent = `${opacityRange.value}%`;
+        render();
+      });
+
+      const zoomRange = document.getElementById('zoomRange');
+      const zoomOut = document.getElementById('zoomOut');
+      zoomRange.addEventListener('input', () => {
+        state.zoom = parseInt(zoomRange.value, 10) / 100;
+        zoomOut.textContent = `${zoomRange.value}%`;
+        render();
+      });
+
+      document.querySelectorAll('[data-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.safeColor = btn.dataset.color;
+          document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      const bindCheck = (id, key) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state[key] = e.target.checked;
+          render();
+        });
+      };
+      bindCheck('chkSafeBox', 'showSafeBox');
+      bindCheck('chkLabels', 'showLabels');
+      bindCheck('chkThirds', 'showThirds');
+      bindCheck('chkCrops', 'showCrops');
+      bindCheck('chkFitContain', 'fitContain');
+      bindCheck('chkDimMedia', 'dimMedia');
+
+      // Caption tester controls
+      document.getElementById('chkCaption').addEventListener('change', (e) => {
+        state.caption.active = e.target.checked;
+        render();
+      });
+      document.getElementById('captionText').addEventListener('input', (e) => {
+        state.caption.text = e.target.value;
+        render();
+      });
+      const captionSize = document.getElementById('captionSize');
+      const captionSizeOut = document.getElementById('captionSizeOut');
+      captionSize.addEventListener('input', () => {
+        state.caption.size = parseInt(captionSize.value, 10);
+        captionSizeOut.textContent = `${captionSize.value}px`;
+        render();
+      });
+
+      // Quick snap buttons
+      document.querySelectorAll('[data-snap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const { w, h } = RATIOS[state.ratio];
+          const spec = getPlatformSpec(state.platform, w, h);
+          const safeCenterX = (spec.safe.left + (w - spec.safe.left - spec.safe.right) / 2) / w;
+          state.caption.x = safeCenterX;
+          if (btn.dataset.snap === 'upper') {
+            state.caption.y = (spec.safe.top + (h - spec.safe.top - spec.safe.bottom) * 0.22) / h;
+          } else if (btn.dataset.snap === 'center') {
+            state.caption.y = (spec.safe.top + (h - spec.safe.top - spec.safe.bottom) * 0.50) / h;
+          } else {
+            state.caption.y = (h - spec.safe.bottom - Math.max(90, h * 0.08)) / h;
+          }
+          render();
+        });
+      });
+
+      // Reset framing
+      document.getElementById('resetFramingBtn').addEventListener('click', () => {
+        state.zoom = 1;
+        zoomRange.value = '100';
+        zoomOut.textContent = '100%';
+        state.fitContain = false;
+        document.getElementById('chkFitContain').checked = false;
+        state.dimMedia = false;
+        document.getElementById('chkDimMedia').checked = false;
+        state.caption.x = 0.46;
+        state.caption.y = 0.62;
+        render();
+        showToast('Framing & caption position reset');
+      });
+
+      // Export & copy buttons
+      document.getElementById('topExportBtn').addEventListener('click', () => exportPNG(true));
+      document.getElementById('exportGuideBtn').addEventListener('click', () => exportPNG(true));
+      document.getElementById('exportCompositeBtn').addEventListener('click', () => exportPNG(false));
+      document.getElementById('copyJsonBtn').addEventListener('click', copySpecJSON);
+
+      // Re-render once Google Fonts load so Syne/JetBrains Mono appear crisply on Canvas
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => render());
+      }
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
